@@ -2,6 +2,7 @@ package com.shuqi.taskmanager.controller;
 
 import com.shuqi.taskmanager.dto.CreateTaskRequest;
 import com.shuqi.taskmanager.dto.TaskResponse;
+import com.shuqi.taskmanager.dto.UpdateTaskRequest;
 import com.shuqi.taskmanager.dto.UpdateTaskStatusRequest;
 import com.shuqi.taskmanager.entity.TaskStatus;
 import com.shuqi.taskmanager.service.TaskService;
@@ -35,6 +36,13 @@ public class TaskController {
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long id) {
         return ResponseEntity.ok(taskService.getTaskById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TaskResponse> updateTask(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTaskRequest request) {
+        return ResponseEntity.ok(taskService.updateTask(id, request));
     }
 
     @PatchMapping("/{id}/status")

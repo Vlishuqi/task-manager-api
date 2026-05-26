@@ -2,6 +2,7 @@ package com.shuqi.taskmanager.service;
 
 import com.shuqi.taskmanager.dto.CreateTaskRequest;
 import com.shuqi.taskmanager.dto.TaskResponse;
+import com.shuqi.taskmanager.dto.UpdateTaskRequest;
 import com.shuqi.taskmanager.dto.UpdateTaskStatusRequest;
 import com.shuqi.taskmanager.entity.*;
 import com.shuqi.taskmanager.exception.ResourceNotFoundException;
@@ -183,6 +184,45 @@ class TaskServiceTest {
         assertThatThrownBy(() -> taskService.updateTaskStatus(99L, request))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Task not found with id: 99");
+    }
+
+    @Test
+    void updateTask_success() {
+        UpdateTaskRequest request = new UpdateTaskRequest();
+        request.setTitle("Updated Title");
+        request.setDescription("Updated Description");
+        request.setStatus(TaskStatus.IN_PROGRESS);
+        request.setPriority(TaskPriority.HIGH);
+
+        Task updated = Task.builder().id(1L).title("Updated Title").description("Updated Description")
+                .status(TaskStatus.IN_PROGRESS).priority(TaskPriority.HIGH).user(testUser)
+                .createdAt(testTask.getCreatedAt()).updatedAt(LocalDateTime.now()).build();
+
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(testTask));
+        when(taskRepository.save(any(Task.class))).thenReturn(updated);
+
+        TaskResponse response = taskService.updateTask(1L, request);
+
+        assertThat(response.getTitle()).isEqualTo("Updated Title");
+        assertThat(response.getDescription()).isEqualTo("Updated Description");
+        assertThat(response.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+        assertThat(response.getPriority()).isEqualTo(TaskPriority.HIGH);
+        verify(taskRepository).save(any(Task.class));
+    }
+
+    @Test
+    void updateTask_notFound_throwsException() {
+        UpdateTaskRequest request = new UpdateTaskRequest();
+        request.setTitle("Title");
+        request.setStatus(TaskStatus.PENDING);
+        request.setPriority(TaskPriority.LOW);
+
+        when(taskRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> taskService.updateTask(99L, request))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Task not found with id: 99");
+        verify(taskRepository, never()).save(any());
     }
 
     @Test

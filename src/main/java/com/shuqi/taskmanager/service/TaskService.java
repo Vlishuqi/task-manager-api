@@ -2,6 +2,7 @@ package com.shuqi.taskmanager.service;
 
 import com.shuqi.taskmanager.dto.CreateTaskRequest;
 import com.shuqi.taskmanager.dto.TaskResponse;
+import com.shuqi.taskmanager.dto.UpdateTaskRequest;
 import com.shuqi.taskmanager.dto.UpdateTaskStatusRequest;
 import com.shuqi.taskmanager.entity.Task;
 import com.shuqi.taskmanager.entity.TaskStatus;
@@ -59,6 +60,16 @@ public class TaskService {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
         task.setStatus(request.getStatus());
+        return toResponse(taskRepository.save(task));
+    }
+
+    public TaskResponse updateTask(Long id, UpdateTaskRequest request) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        task.setStatus(request.getStatus());
+        task.setPriority(request.getPriority());
         return toResponse(taskRepository.save(task));
     }
 
