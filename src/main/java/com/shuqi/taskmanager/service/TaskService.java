@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -47,7 +46,7 @@ public class TaskService {
         } else {
             tasks = taskRepository.findAll();
         }
-        return tasks.stream().map(this::toResponse).collect(Collectors.toList());
+        return tasks.stream().map(this::toResponse).toList();
     }
 
     public TaskResponse getTaskById(Long id) {
