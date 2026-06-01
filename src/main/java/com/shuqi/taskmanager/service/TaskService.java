@@ -5,6 +5,7 @@ import com.shuqi.taskmanager.dto.TaskResponse;
 import com.shuqi.taskmanager.dto.UpdateTaskRequest;
 import com.shuqi.taskmanager.dto.UpdateTaskStatusRequest;
 import com.shuqi.taskmanager.entity.Task;
+import com.shuqi.taskmanager.entity.TaskPriority;
 import com.shuqi.taskmanager.entity.TaskStatus;
 import com.shuqi.taskmanager.entity.User;
 import com.shuqi.taskmanager.exception.ResourceNotFoundException;
@@ -35,14 +36,22 @@ public class TaskService {
         return toResponse(taskRepository.save(task));
     }
 
-    public List<TaskResponse> getAllTasks(TaskStatus status, Long userId) {
+    public List<TaskResponse> getAllTasks(TaskStatus status, Long userId, TaskPriority priority) {
         List<Task> tasks;
-        if (status != null && userId != null) {
+        if (status != null && userId != null && priority != null) {
+            tasks = taskRepository.findByStatusAndUser_IdAndPriority(status, userId, priority);
+        } else if (status != null && userId != null) {
             tasks = taskRepository.findByStatusAndUser_Id(status, userId);
+        } else if (status != null && priority != null) {
+            tasks = taskRepository.findByStatusAndPriority(status, priority);
+        } else if (userId != null && priority != null) {
+            tasks = taskRepository.findByUser_IdAndPriority(userId, priority);
         } else if (status != null) {
             tasks = taskRepository.findByStatus(status);
         } else if (userId != null) {
             tasks = taskRepository.findByUser_Id(userId);
+        } else if (priority != null) {
+            tasks = taskRepository.findByPriority(priority);
         } else {
             tasks = taskRepository.findAll();
         }

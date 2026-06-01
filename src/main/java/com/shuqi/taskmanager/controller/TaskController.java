@@ -4,6 +4,7 @@ import com.shuqi.taskmanager.dto.CreateTaskRequest;
 import com.shuqi.taskmanager.dto.TaskResponse;
 import com.shuqi.taskmanager.dto.UpdateTaskRequest;
 import com.shuqi.taskmanager.dto.UpdateTaskStatusRequest;
+import com.shuqi.taskmanager.entity.TaskPriority;
 import com.shuqi.taskmanager.entity.TaskStatus;
 import com.shuqi.taskmanager.service.TaskService;
 import jakarta.validation.Valid;
@@ -29,8 +30,9 @@ public class TaskController {
     @GetMapping
     public ResponseEntity<List<TaskResponse>> getAllTasks(
             @RequestParam(required = false) TaskStatus status,
-            @RequestParam(required = false) Long userId) {
-        return ResponseEntity.ok(taskService.getAllTasks(status, userId));
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) TaskPriority priority) {
+        return ResponseEntity.ok(taskService.getAllTasks(status, userId, priority));
     }
 
     @GetMapping("/{id}")
